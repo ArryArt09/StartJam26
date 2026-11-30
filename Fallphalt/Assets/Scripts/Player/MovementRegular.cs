@@ -65,7 +65,6 @@ public class MovementRegular : MonoBehaviour
             rb.gravityScale = 3.5f;
         }
     }
-
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Ladder"))
@@ -83,10 +82,16 @@ public class MovementRegular : MonoBehaviour
         }
     }
 
-    // Here to check if grounded 
+    // Here to check if grounded
     bool IsGrounded()
     {
-        return Physics2D.BoxCast(coll.bounds.center, coll.bounds.size, 0f, Vector2.down, .1f, groundLayers);
+        return Physics2D.BoxCast(
+            coll.bounds.center,
+            coll.bounds.size,
+            0f,
+            Vector2.down,
+            0.1f,
+            groundLayers);
     }
 
     private void Jump()
