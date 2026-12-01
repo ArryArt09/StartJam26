@@ -1,0 +1,3 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="HealthBar" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/Art/Sprites/realHPBAR_5.png?fileID=21300000&amp;guid=73e4e6493101dbf43909fc8e93997cb9&amp;type=3#realHPBAR_5&quot;); width: 50%; height: 50%;" />
+</ui:UXML>

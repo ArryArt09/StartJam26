@@ -21,32 +21,50 @@ public class MovementRegular : MonoBehaviour
     private bool isLadder;
     private bool isClimbing;
     private bool isSprinting;
-    private bool isFacingRight = true;
+    private bool isFacingRight = false;
+    private bool dashUnlocked = false;
 
     // Animation shtuff
     private Animator anim;
+
+    // Dash variables
+    private float dashSpeed = 12f;
+    private float dashDuration = 0.2f;
+    private float dashTimer;
+    private float dashDirection;
+
+    //Audio
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip[] defaultFootsteps;
+    [SerializeField] private SurfaceFootsteps[] surfaceFootsteps;
+    [SerializeField] private float footstepInterval = 0.35f;
+
+    private float footstepTimer;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         coll = GetComponent<BoxCollider2D>();
         anim = GetComponent<Animator>();
+
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+
     }
 
     void Update()
     {
         // Continuously read movement (x = horizontal, y = vertical)
         moveInput = UserInput.instance.controls.Player.Move.ReadValue<Vector2>();
-        anim.SetFloat("Move X", Mathf.Abs(moveInput.x));
+        anim.SetFloat("Move X", moveInput.x);
 
-        if (moveInput.x > 0f && isFacingRight)
+        if (Mathf.Abs(moveInput.x) > 0.01f)
         {
-            Flip();
+            anim.SetFloat("Last Move X", Mathf.Sign(moveInput.x));
         }
-        else if (moveInput.x < 0f && !isFacingRight)
-        {
-            Flip();
-        }
+
         if (UserInput.instance.controls.Player.Jump.WasPressedThisFrame() && IsGrounded())
         {
             Jump();
@@ -60,20 +78,39 @@ public class MovementRegular : MonoBehaviour
         {
             isClimbing = true;
         }
+
+        TryDash();
+        UpdateFootsteps();
     }
 
     private void FixedUpdate()
     {
-        float currentSpeed = isSprinting ? moveSpeed * sprintMultiplier : moveSpeed;
+        if (dashTimer > 0f)
+        {
+            dashTimer -= Time.fixedDeltaTime;
 
-        // Horizontal movement
-        rb.velocity = new Vector2(moveInput.x * currentSpeed, rb.velocity.y);
+            rb.velocity = new Vector2(
+                dashDirection * dashSpeed,
+                rb.velocity.y);
 
-        // Ladder climbing
+            return;
+        }
+
+        float currentSpeed = isSprinting
+            ? moveSpeed * sprintMultiplier
+            : moveSpeed;
+
+        // Normal horizontal movement
+        rb.velocity = new Vector2(
+            moveInput.x * currentSpeed,
+            rb.velocity.y);
+
         if (isClimbing)
         {
             rb.gravityScale = 0f;
-            rb.velocity = new Vector2(rb.velocity.x, moveInput.y * currentSpeed);
+            rb.velocity = new Vector2(
+                rb.velocity.x,
+                moveInput.y * currentSpeed);
         }
         else
         {
@@ -107,11 +144,106 @@ public class MovementRegular : MonoBehaviour
     {
         rb.velocity = new Vector2(rb.velocity.x, jumpForce);
     }
-    private void Flip()
+
+    public void UnlockDash()
     {
-        isFacingRight = !isFacingRight;
-        Vector3 localScale = transform.localScale;
-        localScale.x *= -1f;
-        transform.localScale = localScale;
+        dashUnlocked = true;
+        Debug.Log("Dash unlocked");
+    }
+
+    private void TryDash()
+    {
+        if (!dashUnlocked)
+        {
+            return;
+        }
+
+        if (UserInput.instance.controls.Player.Dash.WasPressedThisFrame())
+        {
+            Dash();
+            Debug.Log("Yeah he dashed");
+        }
+    }
+
+    private void Dash()
+    {
+        dashTimer = dashDuration;
+        dashDirection = moveInput.x;
+
+        if (Mathf.Abs(dashDirection) < 0.01f)
+        {
+            dashDirection = transform.localScale.x >= 0f ? 1f : -1f;
+        }
+
+        rb.velocity = new Vector2(dashDirection * dashSpeed, rb.velocity.y);
+    }
+
+    [System.Serializable]
+    private class SurfaceFootsteps
+    {
+        public string surfaceTag;
+        public AudioClip[] clips;
+    }
+
+    private void UpdateFootsteps()
+    {
+        bool isWalking = Mathf.Abs(moveInput.x) > 0.01f;
+        bool isOnGround = IsGrounded();
+
+        if (!isWalking || !isOnGround)
+        {
+            footstepTimer = 0f;
+            return;
+        }
+
+        footstepTimer -= Time.deltaTime;
+
+        if (footstepTimer <= 0f)
+        {
+            PlayFootstep();
+            footstepTimer = footstepInterval;
+        }
+    }
+
+    private void PlayFootstep()
+    {
+        if (audioSource == null)
+        {
+            Debug.LogWarning("No AudioSource is assigned to MovementRegular.");
+            return;
+        }
+
+        RaycastHit2D groundHit = Physics2D.Raycast(
+            coll.bounds.center,
+            Vector2.down,
+            coll.bounds.extents.y + 0.15f,
+            groundLayers);
+
+        AudioClip[] clips = defaultFootsteps;
+
+        if (groundHit.collider != null && surfaceFootsteps != null)
+        {
+            foreach (SurfaceFootsteps surface in surfaceFootsteps)
+            {
+                if (groundHit.collider.CompareTag(surface.surfaceTag))
+                {
+                    clips = surface.clips;
+                    break;
+                }
+            }
+        }
+
+        if (clips == null || clips.Length == 0)
+        {
+            Debug.LogWarning("No footstep clips are assigned.");
+            return;
+        }
+
+        AudioClip clip = clips[Random.Range(0, clips.Length)];
+
+        if (clip != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
     }
 }
