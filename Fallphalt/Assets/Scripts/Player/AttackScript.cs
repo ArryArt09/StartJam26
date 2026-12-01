@@ -13,14 +13,29 @@ public class AttackScript : MonoBehaviour
     [SerializeField] private float damageAmount = 1f;
     // [SerializeField] private int playerHealth = 100;
     // [SerializeField] private int currentHealth;
+    [SerializeField] private float timeBetweenAttacks = 0.15f;
+
+    private Animator anim;
+
+    private float attackTimeCounter;
 
     // Update is called once per frame
+
+    void Start()
+    {
+        anim = GetComponent<Animator>();
+    }
+
     void Update()
     {
-        if (UserInput.instance.controls.Player.Attack.WasPressedThisFrame())
+        if (UserInput.instance.controls.Player.Attack.WasPressedThisFrame() && attackTimeCounter >= timeBetweenAttacks)
         {
-            Attack(); 
+            Attack();
+            anim.SetTrigger("Attack");
+            attackTimeCounter = 0f;
         }
+
+        attackTimeCounter += Time.deltaTime;
     }
 
     private void Attack()

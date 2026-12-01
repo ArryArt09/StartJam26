@@ -21,21 +21,36 @@ public class MovementRegular : MonoBehaviour
     private bool isLadder;
     private bool isClimbing;
     private bool isSprinting;
+    private bool isFacingRight = true;
+
+    // Animation shtuff
+    private Animator anim;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         coll = GetComponent<BoxCollider2D>();
+        anim = GetComponent<Animator>();
     }
 
     void Update()
     {
         // Continuously read movement (x = horizontal, y = vertical)
         moveInput = UserInput.instance.controls.Player.Move.ReadValue<Vector2>();
+        anim.SetFloat("Move X", Mathf.Abs(moveInput.x));
 
+        if (moveInput.x > 0f && isFacingRight)
+        {
+            Flip();
+        }
+        else if (moveInput.x < 0f && !isFacingRight)
+        {
+            Flip();
+        }
         if (UserInput.instance.controls.Player.Jump.WasPressedThisFrame() && IsGrounded())
         {
             Jump();
+            anim.SetTrigger("Jump");
         }
 
         // Safer sprint check that never gets stuck at double speed
@@ -85,17 +100,18 @@ public class MovementRegular : MonoBehaviour
     // Here to check if grounded
     bool IsGrounded()
     {
-        return Physics2D.BoxCast(
-            coll.bounds.center,
-            coll.bounds.size,
-            0f,
-            Vector2.down,
-            0.1f,
-            groundLayers);
+        return Physics2D.BoxCast(coll.bounds.center, coll.bounds.size, 0f, Vector2.down, 0.1f, groundLayers);
     }
 
     private void Jump()
     {
         rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+    }
+    private void Flip()
+    {
+        isFacingRight = !isFacingRight;
+        Vector3 localScale = transform.localScale;
+        localScale.x *= -1f;
+        transform.localScale = localScale;
     }
 }
