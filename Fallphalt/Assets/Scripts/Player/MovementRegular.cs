@@ -28,8 +28,8 @@ public class MovementRegular : MonoBehaviour
     private Animator anim;
 
     // Dash variables
-    private float dashSpeed = 12f;
-    private float dashDuration = 0.2f;
+    private float dashSpeed = 15f;
+    private float dashDuration = 0.5f;
     private float dashTimer;
     private float dashDirection;
 
