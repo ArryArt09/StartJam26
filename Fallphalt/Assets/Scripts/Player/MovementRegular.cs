@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
 
 public class MovementRegular : MonoBehaviour
 {
@@ -81,6 +82,8 @@ public class MovementRegular : MonoBehaviour
 
         TryDash();
         UpdateFootsteps();
+        float vertical = Input.GetAxis("Vertical");
+
     }
 
     private void FixedUpdate()

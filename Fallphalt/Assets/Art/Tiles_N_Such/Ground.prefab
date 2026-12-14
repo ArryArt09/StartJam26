@@ -69,8 +69,8 @@ Tilemap:
   - first: {x: -3, y: 0, z: 0}
     second:
       serializedVersion: 2
-      m_TileIndex: 0
-      m_TileSpriteIndex: 0
+      m_TileIndex: 1
+      m_TileSpriteIndex: 1
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -78,11 +78,15 @@ Tilemap:
       m_AllTileFlags: 1073741825
   m_AnimatedTiles: {}
   m_TileAssetArray:
-  - m_RefCount: 2
+  - m_RefCount: 1
     m_Data: {fileID: 11400000, guid: 0ca2c3408228c1144a70e675946025e2, type: 2}
+  - m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: d1a45a7b24f005b4db18c1628d8ff69e, type: 2}
   m_TileSpriteArray:
-  - m_RefCount: 2
+  - m_RefCount: 1
     m_Data: {fileID: 21300000, guid: c744e6ac30ab8094b90550301b2cdd84, type: 3}
+  - m_RefCount: 1
+    m_Data: {fileID: -1084661775, guid: 4b146e220a59cf34eb7bc49f6319f3d8, type: 3}
   m_TileMatrixArray:
   - m_RefCount: 2
     m_Data:
@@ -319,7 +323,7 @@ TilemapRenderer:
   m_Mode: 0
   m_DetectChunkCullingBounds: 0
   m_MaskInteraction: 0
---- !u!114 &1545343910750321911
+--- !u!114 &28951713880451324
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
