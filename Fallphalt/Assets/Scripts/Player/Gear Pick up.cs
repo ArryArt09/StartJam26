@@ -1,26 +1,36 @@
-using System.Collections;
-using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class GearPickup : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
+    [SerializeField] private TMP_Text winText;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    private bool collected;
+
     private void OnTriggerEnter2D(Collider2D other)
     {
-      if(other.tag == "Player")
+        GameObject player = other.transform.root.gameObject;
+
+        if (collected || !player.CompareTag("Player"))
         {
-            Debug.Log("Gear Picked Up");
-            Destroy(gameObject);
+            return;
         }
+
+        collected = true;
+
+        Debug.Log("Gear Picked Up");
+
+        if (winText != null)
+        {
+            winText.text = "Gear Picked Up, You Win!";
+            winText.gameObject.SetActive(true);
+            Destroy(winText.gameObject, 3f);
+        }
+
+        // Hide the player and end the game
+        player.SetActive(false);
+
+        // Remove the gear
+        Destroy(gameObject);
     }
 }

@@ -36,8 +36,9 @@ public class DashUnlock : MonoBehaviour
 
         if (winText != null)
         {
-            winText.text = "You Win!";
+            winText.text = "Dash Unlocked! Press Q to use";
             winText.gameObject.SetActive(true);
+            Destroy(winText.gameObject, 3f);
         }
 
         Destroy(gameObject);
